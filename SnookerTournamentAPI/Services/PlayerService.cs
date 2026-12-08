@@ -26,9 +26,12 @@ namespace SnookerTournamentAPI.Services
 
         public async Task<Player> CreateAsync(Player player)
         {
-            // TODO KRAV-01:
-            // Förhindra registrering av samma e-postadress.
-            // Hantera även misslyckad registrering på lämpligt sätt.
+            var emailExists = await _repository.EmailExistsAsync(player.Email);
+
+            if (emailExists)
+            {
+                throw new InvalidOperationException("Email already exists.");
+            }
 
             await _repository.AddAsync(player);
 
