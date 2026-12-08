@@ -89,6 +89,32 @@ namespace SnookerTournamentAPI.Tests.UnitTests
 
         }
 
+        [Fact]
+        public async Task GetByIdAsync_ExistingId_ReturnsPlayer()
+        {
+            // Arrange
+            var mockRepository = new Mock<IPlayerRepository>();
+
+            var player = new Player
+            {
+                Id = 1,
+                FirstName = "Ronnie",
+                LastName = "O'Sullivan",
+                Email = "ronnie@test.se"
+            };
+
+            mockRepository.Setup(r => r.GetByIdAsync(1))
+                .ReturnsAsync(player);
+            var playerService = new PlayerService(mockRepository.Object);
+
+            // Act
+            var result = await playerService.GetByIdAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("ronnie@test.se", result.Email);
+        }
+
 
     }
 }
