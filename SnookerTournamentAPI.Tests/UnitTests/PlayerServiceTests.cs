@@ -2,7 +2,6 @@
 using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 using SnookerTournamentAPI.Services;
-using System.Numerics;
 
 namespace SnookerTournamentAPI.Tests.UnitTests
 {
@@ -115,6 +114,23 @@ namespace SnookerTournamentAPI.Tests.UnitTests
             Assert.Equal("ronnie@test.se", result.Email);
         }
 
+        [Fact]
+        public async Task GetByIdAsync_NonExistingId_ReturnsNull()
+        {
+            // Arrange
+            var mockRepository = new Mock<IPlayerRepository>();
+
+            mockRepository.Setup(r => r.GetByIdAsync(999))
+                .ReturnsAsync((Player?)null);
+
+            var playerService = new PlayerService(mockRepository.Object);
+
+            // Act
+            var result = await playerService.GetByIdAsync(999);
+
+            // Assert
+            Assert.Null(result);
+        }
 
     }
 }
