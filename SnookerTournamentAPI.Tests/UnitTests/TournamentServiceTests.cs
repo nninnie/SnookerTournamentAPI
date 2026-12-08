@@ -1,0 +1,38 @@
+﻿using Moq;
+using SnookerTournamentAPI.Models;
+using SnookerTournamentAPI.Repositories;
+using SnookerTournamentAPI.Services;
+
+namespace SnookerTournamentAPI.Tests.UnitTests
+{
+    public class TournamentServiceTests
+    {
+        [Fact]
+        public async Task RegisterPlayerAsync_ExistingPlayer_ReturnsSuccess()
+        {
+            // Arrange 
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            var tournament = new Tournament { Id = 1, Name = "UK Championship" };
+            var player = new Player { Id = 1, FirstName = "Ronnie", LastName = "O'Sullivan", Email = "ronnie@test.se" };
+
+            mockTournamentRepository.Setup(r => r.GetByIdAsync(1))
+                .ReturnsAsync(tournament);
+
+            mockPlayerRepository.Setup(r => r.GetByIdAsync(1))
+                .ReturnsAsync(player);
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act
+            var result = await tournamentService.RegisterPlayerAsync(1, 1);
+
+            // Assert
+            Assert.Equal(RegistrationResult.Success, result);
+
+            mockTournamentRepository.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Once);
+        }
+
+    }
+}
