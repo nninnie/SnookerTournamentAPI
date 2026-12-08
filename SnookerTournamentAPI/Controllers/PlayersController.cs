@@ -39,9 +39,16 @@ namespace SnookerTournamentAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Player player)
         {
-            var createdPlayer = await _playerService.CreateAsync(player);
-                        
-            return CreatedAtAction(nameof(GetById), new { id = createdPlayer.Id }, createdPlayer);
+            try
+            {
+                var createdPlayer = await _playerService.CreateAsync(player);
+
+                return CreatedAtAction(nameof(GetById), new { id = createdPlayer.Id }, createdPlayer);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(ex.Message);
+            }
         }
     }
 }
