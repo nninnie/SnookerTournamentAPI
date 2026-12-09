@@ -42,8 +42,9 @@ namespace SnookerTournamentAPI.Services
             if (player is null)
                 return RegistrationResult.PlayerNotFound;
 
-            // TODO KRAV-04:
-            // Förhindra dubbelanmälan.
+            var isAlreadyRegistered = await _tournamentRepository.IsPlayerRegisteredAsync(tournamentId, playerId);
+            if (isAlreadyRegistered)
+                return RegistrationResult.AlreadyRegistered;
 
             // TODO KRAV-05:
             // Maximalt 16 deltagare.
