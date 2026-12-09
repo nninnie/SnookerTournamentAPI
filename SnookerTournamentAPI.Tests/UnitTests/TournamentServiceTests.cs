@@ -184,5 +184,28 @@ namespace SnookerTournamentAPI.Tests.UnitTests
             Assert.Contains(result, p => p.Email == "judd@test.se");
         }
 
+        [Fact]
+        public async Task GetPlayersAsync_NoPlayersRegistered_ReturnsEmptyList()
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            var emptyPlayers = new List<Player>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(emptyPlayers);
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act
+            var result = await tournamentService.GetPlayersAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+        }
+
+
     }
 }
