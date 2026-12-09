@@ -31,5 +31,29 @@ namespace SnookerTournamentAPI.Tests.IntegrationTests
             Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
             Assert.Contains(players!, p => p.Email == "ronnie@test.se");
         }
+
+        [Fact]
+        public async Task RegisterPlayer_NonExistingPlayer_ReturnsNotFound()
+        {
+            // Arrange
+            var nonExistingPlayerId = 999;
+
+            // Act  
+            var response = await _client.PostAsJsonAsync($"/api/tournaments/{_tournamentId}/registrations", nonExistingPlayerId);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task DrawMatches_NoPlayersRegistered_ReturnsBadRequest()
+        {
+            // Act
+            var response = await _client.PostAsync($"/api/tournaments/{_tournamentId}/draw", null);
+
+            // Assert
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
     }
 }
