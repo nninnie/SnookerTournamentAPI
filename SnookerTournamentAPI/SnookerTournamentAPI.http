@@ -38,7 +38,7 @@ Content-Type: application/json
 
 1
 
-### KRAV-04 Samma anmälan igen (bugg: ska nekas)
+### KRAV-04 Samma anmälan igen (409)
 POST {{host}}/api/Tournaments/1/registrations
 Content-Type: application/json
 
