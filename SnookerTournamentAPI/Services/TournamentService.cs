@@ -9,6 +9,8 @@ namespace SnookerTournamentAPI.Services
         private readonly IPlayerRepository _playerRepository;
         private const int MaxParticipants = 16;
 
+        private const int MinParticipantsForDraw = 8;
+
         public TournamentService(ITournamentRepository tournamentRepository,
         IPlayerRepository playerRepository)
         {
@@ -82,10 +84,13 @@ namespace SnookerTournamentAPI.Services
         private List<Match> CreateDraw(int tournamentId, List<Player> players)
         {
             // TODO KRAV-07:
-            // Kontrollera minst 8 deltagare och jämnt antal.
             // Slumpa och para ihop spelarna.
             // Varje spelare får förekomma en gång.
-            // Hantera även försök till otillåten lottning.
+
+            if (players.Count < MinParticipantsForDraw || players.Count % 2 != 0)
+            {
+                throw new InvalidOperationException("Tournament must have at least 8 players and an even number of players.");
+            }
 
             throw new NotImplementedException();
         }
