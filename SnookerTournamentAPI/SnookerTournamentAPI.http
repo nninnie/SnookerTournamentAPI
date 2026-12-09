@@ -1,6 +1,51 @@
-@SnookerTournamentAPI_HostAddress = http://localhost:5233
+@host = http://localhost:5233
 
-GET {{SnookerTournamentAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+### KRAV-02 Hämta alla spelare
+GET {{host}}/api/Players
 
-###
+### KRAV-02 Hämta spelare 1
+GET {{host}}/api/Players/1
+
+### KRAV-02 Spelare som inte finns (404)
+GET {{host}}/api/Players/999
+
+### KRAV-01 Skapa spelare
+POST {{host}}/api/Players
+Content-Type: application/json
+
+{
+  "firstName": "Judd",
+  "lastName": "Trump",
+  "email": "judd@test.se"
+}
+
+### KRAV-01 Samma e-post igen (409)
+POST {{host}}/api/Players
+Content-Type: application/json
+
+{
+  "firstName": "Judd",
+  "lastName": "Trump",
+  "email": "judd@test.se"
+}
+
+### Hämta alla turneringar
+GET {{host}}/api/Tournaments
+
+### KRAV-03 Anmäl spelare 1 till turnering 1
+POST {{host}}/api/Tournaments/1/registrations
+Content-Type: application/json
+
+1
+
+### KRAV-04 Samma anmälan igen (bugg: ska nekas)
+POST {{host}}/api/Tournaments/1/registrations
+Content-Type: application/json
+
+1
+
+### KRAV-06 Anmälda spelare i turnering 1
+GET {{host}}/api/Tournaments/1/players
+
+### KRAV-07 Lotta matcher (bugg: 500)
+POST {{host}}/api/Tournaments/1/draw
