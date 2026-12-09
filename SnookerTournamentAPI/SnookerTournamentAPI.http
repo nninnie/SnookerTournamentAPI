@@ -67,5 +67,14 @@ Content-Type: application/json
 ### KRAV-06 Anmälda spelare i turnering 1 (200)
 GET {{host}}/api/Tournaments/1/players
 
-### KRAV-07 Lotta matcher (bugg: 500)
+### KRAV-07 Lottning nekas vid färre än 8 spelare (400)
+POST {{host}}/api/Tournaments/1/draw
+
+### KRAV-07 Förberedelse: anmäl spelare 3–8 (200). Ändra siffran och kör en gång per spelare
+POST {{host}}/api/Tournaments/1/registrations
+Content-Type: application/json
+
+3
+
+### KRAV-07 Lottning med 8 anmälda (200, 4 matcher i slumpad ordning)
 POST {{host}}/api/Tournaments/1/draw

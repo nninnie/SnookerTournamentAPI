@@ -252,6 +252,34 @@ namespace SnookerTournamentAPI.Tests.UnitTests
             mockTournamentRepository.Verify(r => r.AddMatchesAsync(It.IsAny<List<SnookerTournamentAPI.Models.Match>>()), Times.Once);
         }
 
+        [Theory]
+        [InlineData(8)]
+        [InlineData(10)]
+        [InlineData(16)]
+        public async Task DrawMatchesAsync_ValidPlayerCount_EachPlayerAppearsExactlyOnce(int playerCount)
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(CreatePlayers(playerCount));
+
+            var tournamentServiceService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            var expectedPlayerIds = Enumerable.Range(1, playerCount).ToList();
+
+            // Act
+            var result = await tournamentServiceService.DrawMatchesAsync(1);
+
+            // Assert
+            var actualPlayerIds = result
+                .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
+                .OrderBy(id => id)
+                .ToList();
+
+            Assert.Equal(expectedPlayerIds, actualPlayerIds);
+        }
 
         private static List<Player> CreatePlayers(int count)
         {
