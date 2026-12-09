@@ -1,15 +1,6 @@
 @host = http://localhost:5233
 
-### KRAV-02 Hämta alla spelare
-GET {{host}}/api/Players
-
-### KRAV-02 Hämta spelare 1
-GET {{host}}/api/Players/1
-
-### KRAV-02 Spelare som inte finns (404)
-GET {{host}}/api/Players/999
-
-### KRAV-01 Skapa spelare
+### KRAV-01 Skapa spelare (201)
 POST {{host}}/api/Players
 Content-Type: application/json
 
@@ -29,11 +20,32 @@ Content-Type: application/json
   "email": "judd@test.se"
 }
 
-### Hämta alla turneringar
+### KRAV-02 Hämta alla spelare (200)
+GET {{host}}/api/Players
+
+### KRAV-02 Hämta spelare 1 (200)
+GET {{host}}/api/Players/1
+
+### KRAV-02 Spelare som inte finns (404)
+GET {{host}}/api/Players/999
+
+### Hämta alla turneringar (200)
 GET {{host}}/api/Tournaments
 
-### KRAV-03 Anmäl spelare 1 till turnering 1
+### KRAV-03 Anmäl spelare 1 till turnering 1 (200)
 POST {{host}}/api/Tournaments/1/registrations
+Content-Type: application/json
+
+1
+
+### KRAV-03 Oregistrerad spelare nekas (404)
+POST {{host}}/api/Tournaments/1/registrations
+Content-Type: application/json
+
+999
+
+### KRAV-03 Turnering som inte finns (404)
+POST {{host}}/api/Tournaments/999/registrations
 Content-Type: application/json
 
 1
@@ -44,7 +56,15 @@ Content-Type: application/json
 
 1
 
-### KRAV-06 Anmälda spelare i turnering 1
+### KRAV-05 Anmäl spelare 2 (200 tills 16 är anmälda, sedan 409 "Turneringen är full.")
+# Att nå 16 kräver fler spelare än de 9 i startdatan.
+# Gränsen verifieras med enhetstesterna TournamentFull och FifteenRegistered.
+POST {{host}}/api/Tournaments/1/registrations
+Content-Type: application/json
+
+2
+
+### KRAV-06 Anmälda spelare i turnering 1 (200)
 GET {{host}}/api/Tournaments/1/players
 
 ### KRAV-07 Lotta matcher (bugg: 500)
