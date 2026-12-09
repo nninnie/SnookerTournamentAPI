@@ -8,9 +8,11 @@ namespace SnookerTournamentAPI.Data
         public static async Task InitializeAsync(
        ApplicationDbContext context)
         {
-            // Skapar databasen om den inte finns
-            // och applicerar eventuella migrations.
-            await context.Database.MigrateAsync();
+            // Migrationerna är skrivna för SQL Server. Testdatabasen (SQLite) byggs direkt från modellerna.
+            if (context.Database.IsSqlServer())
+                await context.Database.MigrateAsync();
+            else
+                await context.Database.EnsureCreatedAsync();
 
             // Seed spelare om tabellen är tom
             if (!await context.Players.AnyAsync())
