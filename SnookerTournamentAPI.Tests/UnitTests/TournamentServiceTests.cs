@@ -207,5 +207,90 @@ namespace SnookerTournamentAPI.Tests.UnitTests
         }
 
 
+        [Theory]
+        [InlineData(6)]
+        [InlineData(7)]
+        [InlineData(9)]
+        public async Task DrawMatchesAsync_InvalidPlayerCount_ThrowsInvalidOperationException(int playerCount)
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(CreatePlayers(playerCount));
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(() => tournamentService.DrawMatchesAsync(1));
+
+            mockTournamentRepository.Verify(r => r.AddMatchesAsync(It.IsAny<List<SnookerTournamentAPI.Models.Match>>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData(8)]
+        [InlineData(10)]
+        [InlineData(16)]
+        public async Task DrawMatchesAsync_ValidPlayerCount_ReturnsHalfAsManyMatches(int playerCount)
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(CreatePlayers(playerCount));
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act
+            var result = await tournamentService.DrawMatchesAsync(1);
+
+            // Assert
+            Assert.Equal(playerCount / 2, result.Count);
+
+            mockTournamentRepository.Verify(r => r.AddMatchesAsync(It.IsAny<List<SnookerTournamentAPI.Models.Match>>()), Times.Once);
+        }
+
+        [Theory]
+        [InlineData(8)]
+        [InlineData(10)]
+        [InlineData(16)]
+        public async Task DrawMatchesAsync_ValidPlayerCount_EachPlayerAppearsExactlyOnce(int playerCount)
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(CreatePlayers(playerCount));
+
+            var tournamentServiceService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            var expectedPlayerIds = Enumerable.Range(1, playerCount).ToList();
+
+            // Act
+            var result = await tournamentServiceService.DrawMatchesAsync(1);
+
+            // Assert
+            var actualPlayerIds = result
+                .SelectMany(m => new[] { m.Player1Id, m.Player2Id })
+                .OrderBy(id => id)
+                .ToList();
+
+            Assert.Equal(expectedPlayerIds, actualPlayerIds);
+        }
+
+        private static List<Player> CreatePlayers(int count)
+        {
+            var players = new List<Player>();
+
+            for (int i = 1; i <= count; i++)
+            {
+                players.Add(new Player { Id = i, FirstName = $"Player {i}", LastName = $"Last Name {i}", Email = $"player{i}@test.se" });
+            }
+
+            return players;
+        }
     }
 }
