@@ -31,15 +31,16 @@ namespace SnookerTournamentAPI.Tests.IntegrationTests
         public async Task PostPlayer_DuplicateEmail_ReturnsConflict()
         {
             // Arrange
-            var player1 = new Player
+            var player = new Player
             {
                 FirstName = "Ronnie",
                 LastName = "O'Sullivan",
                 Email = "ronnie@test.se"
             };
-            await _client.PostAsJsonAsync("/api/players", player1);
+            await _client.PostAsJsonAsync("/api/players", player);
+
             // Act
-            var response = await _client.PostAsJsonAsync("/api/players", player1);
+            var response = await _client.PostAsJsonAsync("/api/players", player);
 
             // Assert
             Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
