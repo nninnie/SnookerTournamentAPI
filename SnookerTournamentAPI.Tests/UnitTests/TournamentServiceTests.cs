@@ -111,7 +111,7 @@ namespace SnookerTournamentAPI.Tests.UnitTests
                 .ReturnsAsync(false);
 
             mockTournamentRepository.Setup(r => r.GetRegistrationCountAsync(1))
-                .ReturnsAsync(16); 
+                .ReturnsAsync(16);
 
             var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
 
@@ -121,7 +121,7 @@ namespace SnookerTournamentAPI.Tests.UnitTests
             // Assert
             Assert.Equal(RegistrationResult.TournamentFull, result);
 
-            mockTournamentRepository.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);  
+            mockTournamentRepository.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Never);
         }
 
         [Fact]
@@ -155,6 +155,55 @@ namespace SnookerTournamentAPI.Tests.UnitTests
             Assert.Equal(RegistrationResult.Success, result);
 
             mockTournamentRepository.Verify(r => r.AddRegistrationAsync(It.IsAny<TournamentRegistration>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetPlayersAsync_PlayersRegistered_ReturnsPlayers()
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            var players = new List<Player>
+            {
+            new Player { Id = 1, FirstName = "Ronnie", LastName = "O'Sullivan", Email = "ronnie@test.se" },
+            new Player { Id = 2, FirstName = "Judd", LastName = "Trump", Email = "judd@test.se" }
+            };
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+            .ReturnsAsync(players);
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act
+            var result = await tournamentService.GetPlayersAsync(1);
+
+            // Assert
+            Assert.Equal(2, result.Count);
+            Assert.Contains(result, p => p.Email == "ronnie@test.se");
+            Assert.Contains(result, p => p.Email == "judd@test.se");
+        }
+
+        [Fact]
+        public async Task GetPlayersAsync_NoPlayersRegistered_ReturnsEmptyList()
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            var emptyPlayers = new List<Player>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(emptyPlayers);
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act
+            var result = await tournamentService.GetPlayersAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
         }
 
 
