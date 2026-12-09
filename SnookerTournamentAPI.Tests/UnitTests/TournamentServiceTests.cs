@@ -207,5 +207,38 @@ namespace SnookerTournamentAPI.Tests.UnitTests
         }
 
 
+        [Theory]
+        [InlineData(6)]
+        [InlineData(7)]
+        [InlineData(9)]
+        public async Task DrawMatchesAsync_InvalidPlayerCount_ThrowsInvalidOperationException(int playerCount)
+        {
+            // Arrange
+            var mockTournamentRepository = new Mock<ITournamentRepository>();
+            var mockPlayerRepository = new Mock<IPlayerRepository>();
+
+            mockTournamentRepository.Setup(r => r.GetPlayersAsync(1))
+                .ReturnsAsync(CreatePlayers(playerCount));
+
+            var tournamentService = new TournamentService(mockTournamentRepository.Object, mockPlayerRepository.Object);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(() => tournamentService.DrawMatchesAsync(1));
+
+            mockTournamentRepository.Verify(r => r.AddMatchesAsync(It.IsAny<List<SnookerTournamentAPI.Models.Match>>()), Times.Never);
+        }
+
+
+        private static List<Player> CreatePlayers(int count)
+        {
+            var players = new List<Player>();
+
+            for (int i = 1; i <= count; i++)
+            {
+                players.Add(new Player { Id = i, FirstName = $"Player {i}", LastName = $"Last Name {i}", Email = $"player{i}@test.se" });
+            }
+
+            return players;
+        }
     }
 }
