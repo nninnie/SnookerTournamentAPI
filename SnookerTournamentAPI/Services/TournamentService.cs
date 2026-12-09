@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using SnookerTournamentAPI.Data;
-using SnookerTournamentAPI.Models;
+﻿using SnookerTournamentAPI.Models;
 using SnookerTournamentAPI.Repositories;
 
 namespace SnookerTournamentAPI.Services
@@ -9,6 +7,7 @@ namespace SnookerTournamentAPI.Services
     {
         private readonly ITournamentRepository _tournamentRepository;
         private readonly IPlayerRepository _playerRepository;
+        private const int MaxParticipants = 16;
 
         public TournamentService(ITournamentRepository tournamentRepository,
         IPlayerRepository playerRepository)
@@ -46,8 +45,9 @@ namespace SnookerTournamentAPI.Services
             if (isAlreadyRegistered)
                 return RegistrationResult.AlreadyRegistered;
 
-            // TODO KRAV-05:
-            // Maximalt 16 deltagare.
+            var registrationCount = await _tournamentRepository.GetRegistrationCountAsync(tournamentId);
+            if (registrationCount >= MaxParticipants)
+                return RegistrationResult.TournamentFull;
 
             var registration = new TournamentRegistration
             {
