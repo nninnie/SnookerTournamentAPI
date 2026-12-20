@@ -152,4 +152,4 @@ The system can be accepted when:
 - No known critical or high severity defects remain open
 - Results are documented in [Acceptansbedömning](Acceptansbedomning.md) and defects in [Felrapport](Felrapport.md)
 
-**Status:** All acceptance criteria are met. 26 of 26 tests pass (21 unit tests and 5 integration tests).
+**Status:** All acceptance criteria are met. 26 of 26 tests pass (21 unit tests and 5 integration tests). 
