@@ -72,8 +72,6 @@ namespace SnookerTournamentAPI.Services
             var players = await _tournamentRepository
                 .GetPlayersAsync(tournamentId);
 
-            // Skapa lottningen
-            // Vad händer om någon försöker lotta sju spelare?
             var matches = CreateDraw(tournamentId, players);
 
             await _tournamentRepository.AddMatchesAsync(matches);
