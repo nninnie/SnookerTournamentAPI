@@ -1,20 +1,16 @@
 # 🎱 Snooker Tournament API - Turneringssystem med TDD
 
+**Kod:** https://github.com/nninnie/SnookerTournamentAPI · **Dokumentation:** [Testplan](docs/Testplan.md) · [Acceptansbedömning](docs/Acceptansbedomning.md) · [Felrapport](docs/Felrapport.md)
+
+<p align="center">
+  <img src="image/readme.png" alt="Swagger med alla endpoints i Snooker Tournament API" width="1100"/>
+</p>
+
 Ett **ASP.NET Core Web API** för att hantera spelare, snookerturneringar, anmälningar och lottning av matcher, byggt med **Entity Framework Core** och **SQL Server**.
 Startprojektet innehöll avsiktliga buggar och ofärdiga affärsregler. Jag har åtgärdat dem med **testdriven utveckling (TDD)** och verifierat all funktionalitet med enhetstester och integrationstester.
 Utvecklat som individuell examination i kursen Testdriven utveckling, inom utbildningen Systemutvecklare .NET på YH Akademin.
 
 > Fokus i projektet är inte bara koden, utan att **testerna kom först**. Git-historiken visar separata RED- och GREEN-commits för varje krav som byggdes med TDD.
-
----
-
-## 📄 Dokumentation
-
-| Dokument | Innehåll |
-|---|---|
-| [Testplan](docs/Testplan.md) | Test plan in English: scope, approach, environment, test cases, risks, exit criteria |
-| [Acceptansbedömning](docs/Acceptansbedomning.md) | KRAV-01–07 med resultat, tester och slutbedömning |
-| [Felrapport](docs/Felrapport.md) | Felrapport för KRAV-04: spelare kunde anmälas två gånger |
 
 ---
 
@@ -79,10 +75,16 @@ HTTP  →  Controller  →  Service  →  Repository  →  EF Core  →  SQL Ser
 `TournamentService.RegisterPlayerAsync()` kontrollerar att spelaren finns, inte redan är anmäld och att turneringen inte är full →
 returnerar ett `RegistrationResult` som controllern översätter till `200`, `404` eller `409`.
 
-- **Controllers:** tar emot anropet och väljer statuskod, ingen affärslogik
-- **Services:** alla affärsregler (unik e-post, dubbelanmälan, max 16, lottning)
-- **Repositories:** pratar med databasen. Interfacen (`IPlayerRepository`, `ITournamentRepository`) gör att de kan mockas
-- **Dependency Injection** kopplar ihop lagren i `Program.cs`
+| Klass | Ansvar |
+|---|---|
+| `PlayersController` · `TournamentsController` | Tar emot anropet och väljer statuskod, ingen affärslogik |
+| `PlayerService` | Registrering med unik e-post, hämta spelare |
+| `TournamentService` | Anmälan (dubbelanmälan, max 16), anmälda spelare och lottning |
+| `RegistrationResult` | Enum med utfallet av en anmälan |
+| `PlayerRepository` · `TournamentRepository` | Pratar med databasen via EF Core. Interfacen gör att de kan mockas |
+| `ApplicationDbContext` | EF Core-kopplingen till SQL Server |
+| `DataInitializer` | Kör migrations och lägger in grunddata vid start |
+| `Program.cs` | Dependency Injection som kopplar ihop lagren |
 
 ---
 
@@ -103,20 +105,23 @@ returnerar ett `RegistrationResult` som controllern översätter till `200`, `40
 ## 📁 Projektstruktur
 
 ```
-SnookerTournamentAPI/              Web API
-  Controllers/                     PlayersController, TournamentsController
-  Services/                        PlayerService, TournamentService, RegistrationResult
-  Repositories/                    Interfaces och EF Core-repositories
-  Models/                          Player, Tournament, TournamentRegistration, Match
-  Data/                            ApplicationDbContext, DataInitializer (grunddata)
-  Migrations/                      EF Core-migrering
-  SnookerTournamentAPI.http        Manuella testanrop för KRAV-01–07
-SnookerTournamentAPI.Tests/        Testprojekt
-  UnitTests/                       PlayerServiceTests, TournamentServiceTests
-  IntegrationTests/                PlayersApiTests, TournamentsApiTests, TestWebApplicationFactory
-docs/                              Testplan, acceptansbedömning, felrapport
-SnookerTournamentAPI.slnx
-README.md
+SnookerTournamentAPI/
+├── SnookerTournamentAPI/              # Web API
+│   ├── Controllers/                   # PlayersController, TournamentsController
+│   ├── Services/                      # PlayerService, TournamentService, RegistrationResult
+│   ├── Repositories/                  # interfaces och EF Core-repositories
+│   ├── Models/                        # Player, Tournament, TournamentRegistration, Match
+│   ├── Data/                          # ApplicationDbContext, DataInitializer (grunddata)
+│   ├── Migrations/                    # EF Core-migrering
+│   ├── Program.cs                     # DI och start
+│   └── SnookerTournamentAPI.http      # manuella testanrop för KRAV-01–07
+├── SnookerTournamentAPI.Tests/        # testprojekt
+│   ├── UnitTests/                     # PlayerServiceTests, TournamentServiceTests
+│   └── IntegrationTests/              # PlayersApiTests, TournamentsApiTests, TestWebApplicationFactory
+├── docs/                              # Testplan, Acceptansbedömning, Felrapport
+├── image/                             # bilder till README
+├── SnookerTournamentAPI.slnx
+└── README.md
 ```
 
 ---
@@ -163,13 +168,13 @@ Testerna behöver **inte** SQL Server. Enhetstesterna mockar databasen och integ
 
 ---
 
-## 🧩 Lärdomar & Arbetssätt
+## 🧩 Arbetssätt och lärdomar
 
-Jag arbetade enligt principer som:
+Principer jag har följt:
 
 - **TDD:** RED → GREEN → REFACTOR, ett krav i taget. Testet skrivs först och ska faila av rätt anledning
 - **Separata RED- och GREEN-commits**, så att historiken visar att testet kom först (se t.ex. PR #6 för KRAV-04)
-- **Branches:** en branch och en pull request per steg, med prefix som `feature/`, `bugfix/`, `test/` och `docs/`
+- **Git:** en branch och en pull request per steg, med prefix som `feature/`, `bugfix/`, `test/` och `docs/`
 - **Regressionstester** även för det som redan fungerade
 - **Gränsvärdesanalys:** testa precis på gränsen (15/16 deltagare, 7/8 spelare)
 
@@ -179,8 +184,8 @@ Lärdomar:
 - Mocka bara det som behövs. Moq gör enhetstester snabba, men det är integrationstesterna som visar att lagren fungerar ihop
 - Statuskoder är en del av kravet: `409` för konflikt och `400` för ogiltig begäran säger mer än `200` eller `500`
 - Integrationstester får aldrig röra den riktiga databasen. Därför byttes SQL Server ut mot SQLite i minnet
-- Nya Anteckningar i Windows 11 gör om Markdown till vanlig text. Klistra in i Visual Studio i stället
 - Ett krav räknas inte som klart bara för att testerna är gröna. Acceptansbedömningen går igenom varje krav och dess risker
+- Push är inte samma sak som merge. Kolla att PR:en är mergad och att master har commiten
 
 ---
 
@@ -199,4 +204,4 @@ Lärdomar:
 ---
 
 ## ✍️ Utvecklat av
-**Ninnie Dahlström – Systemutvecklare .NET, YH Akademin**
+**Ninnie Dahlström** · [nninnie.se](https://nninnie.se) · [GitHub](https://github.com/nninnie) · [LinkedIn](https://linkedin.com/in/ninnie-dahlstrom)
