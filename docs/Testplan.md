@@ -7,9 +7,11 @@
 
 ---
 
-## 1. Objective
+## 1. Purpose and Scope
 
-The objective of testing is to verify that the Snooker Tournament API fulfils requirements KRAV-01 to KRAV-07, and to find and fix defects in the existing starter project.
+### Purpose
+
+The purpose of testing is to verify that the Snooker Tournament API fulfils requirements KRAV-01 to KRAV-07, and to find and fix defects in the existing starter project.
 
 The starter project contains intentionally broken and unfinished business rules. Testing shall:
 
@@ -17,10 +19,6 @@ The starter project contains intentionally broken and unfinished business rules.
 - find and fix defects using test-driven development (KRAV-01, KRAV-04)
 - drive the implementation of missing functionality using TDD (KRAV-05, KRAV-07)
 - protect all requirements with automated regression tests
-
----
-
-## 2. Scope
 
 ### In scope
 
@@ -34,8 +32,6 @@ The starter project contains intentionally broken and unfinished business rules.
 | KRAV-06 | Get registered players of a tournament | `GET /api/tournaments/{id}/players` |
 | KRAV-07 | Draw matches (at least 8 players, even number) | `POST /api/tournaments/{id}/draw` |
 
-The business logic in `PlayerService` and `TournamentService`, the controllers' HTTP status codes and the full chain from HTTP request to database are tested.
-
 ### Out of scope
 
 - Performance and load testing
@@ -46,9 +42,26 @@ The business logic in `PlayerService` and `TournamentService`, the controllers' 
 
 ---
 
-## 3. Test Approach
+## 2. Test Objects
 
-### Test-driven development
+| Test object | What is tested |
+|---|---|
+| `PlayerService` | Player registration with unique e-mail, get all players, get player by id |
+| `TournamentService` | Registration rules (player exists, no duplicates, max 16), registered players, draw |
+| `PlayersController` · `TournamentsController` | Correct HTTP status codes (`200`, `201`, `400`, `404`, `409`) |
+| The Web API as a whole | The full chain HTTP → Controller → Service → Repository → EF Core → database |
+
+---
+
+## 3. Test Levels
+
+| Level | Tools | What is tested |
+|---|---|---|
+| **Unit tests** | xUnit, Moq | Business rules in the service layer. Repositories are mocked, so no database is used |
+| **Integration tests** | WebApplicationFactory, HttpClient, SQLite in-memory | The full chain: HTTP → Controller → Service → Repository → EF Core → database |
+| **Manual tests** | `.http` file, Swagger | Exploratory testing and retesting of fixed defects against SQL Server |
+
+### Approach
 
 Requirements that were broken or missing (KRAV-01, 04, 05, 07) are developed with **Red → Green → Refactor**:
 
@@ -58,27 +71,13 @@ Requirements that were broken or missing (KRAV-01, 04, 05, 07) are developed wit
 
 RED and GREEN are committed separately, so the Git history shows that the test was written first.
 
-### Test levels
-
-| Level | Tools | What is tested |
-|---|---|---|
-| **Unit tests** | xUnit, Moq | Business rules in the service layer. Repositories are mocked, so no database is used |
-| **Integration tests** | WebApplicationFactory, SQLite in-memory | The full chain: HTTP → Controller → Service → Repository → EF Core → database |
-| **Manual tests** | `.http` file, Swagger | Exploratory testing and retesting of fixed defects against SQL Server |
-
-### Test design techniques
+Test design techniques:
 
 - **Equivalence partitioning:** e.g. registration with an existing player, a non-existing player and an already registered player
-- **Boundary value analysis:**
-  - KRAV-05: 15 registered (accepted) and 16 registered (full)
-  - KRAV-07: 7 players (rejected) and 8 players (accepted), 9 players (odd, rejected)
+- **Boundary value analysis:** KRAV-05 with 15 registered (accepted) and 16 registered (full). KRAV-07 with 7 players (rejected), 8 players (accepted) and 9 players (odd, rejected)
 - **Regression testing:** tests for requirements that already worked (KRAV-02, 03, 06), so that later changes do not break them
 
-### Conventions
-
-- All tests follow **Arrange – Act – Assert**
-- Test names follow `Method_Scenario_ExpectedResult`
-- `[Theory]` with `[InlineData]` is used for testing several values with the same test
+All tests follow **Arrange – Act – Assert** and are named `Method_Scenario_ExpectedResult`. `[Theory]` with `[InlineData]` is used to test several values with the same test.
 
 ---
 
@@ -96,8 +95,6 @@ RED and GREEN are committed separately, so the Git history shows that the test w
 | Integration testing | `Microsoft.AspNetCore.Mvc.Testing` (WebApplicationFactory) |
 | Manual testing | `SnookerTournamentAPI.http`, Swagger |
 | Version control | Git and GitHub, one branch and pull request per step |
-
-**Test data:** Unit tests create their own data with mocks. Integration tests create their own data in the SQLite database. The seed data in `SnookerMatchDb` (Karlstad Snooker Open and nine players) is only used for manual testing.
 
 ---
 
@@ -124,7 +121,15 @@ RED and GREEN are committed separately, so the Git history shows that the test w
 
 ---
 
-## 6. Risks
+## 6. Test Data
+
+- **Unit tests** create their own data in each test (players, registrations) and return it from mocked repositories. No database is used
+- **Integration tests** create their own data through the API, e.g. `POST /api/players`, in a SQLite in-memory database that is reset before each test. They can be run repeatedly with the same result and do not depend on each other
+- **Seed data** in `SnookerMatchDb` (the tournament Karlstad Snooker Open and nine players) is only used for manual testing in Swagger and the `.http` file. The automated tests do not depend on it
+
+---
+
+## 7. Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
@@ -137,9 +142,9 @@ RED and GREEN are committed separately, so the Git history shows that the test w
 
 ---
 
-## 7. Exit Criteria
+## 8. Acceptance Criteria
 
-Testing is complete when:
+The system can be accepted when:
 
 - All requirements KRAV-01 to KRAV-07 are covered by at least one automated test
 - All automated tests pass (green)
@@ -147,4 +152,4 @@ Testing is complete when:
 - No known critical or high severity defects remain open
 - Results are documented in [Acceptansbedömning](Acceptansbedomning.md) and defects in [Felrapport](Felrapport.md)
 
-**Status:** All exit criteria are met. 26 of 26 tests pass (21 unit tests and 5 integration tests).
+**Status:** All acceptance criteria are met. 26 of 26 tests pass (21 unit tests and 5 integration tests).
